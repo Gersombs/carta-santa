@@ -53,7 +53,7 @@ main { width: 100%; }
 .bolsa { z-index: 2; border-radius: 10px; background: linear-gradient(#f4a9bf, #ee94af); clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%); }
 .solapa { z-index: 3; background: linear-gradient(#fac3d2, #f2a0b8); clip-path: polygon(0 0, 100% 0, 50% 64%); border-radius: 10px; transform-origin: top; transition: transform .6s, z-index 0s .3s; }
 .sello { inset: auto; left: 50%; top: 62%; z-index: 4; width: 84px; height: 84px; margin: -42px; border: 0; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; background: radial-gradient(circle at 35% 30%, #d9577f, #9d2850); box-shadow: inset 0 0 0 9px #b63a64, 0 4px 9px #6d1f3c77; color: #ffe3ea; font-size: 2.4rem; transition: transform .35s, opacity .35s; animation: latido 1.6s infinite; }
-@keyframes latido { 50% { scale: 1.09; } }
+@keyframes latido { 50% { scale: 1.06; } }
 .abierto .solapa { transform: rotateX(180deg); z-index: 0; }
 .abierto .hoja { transform: translateY(-46%); transition-delay: .45s; }
 .abierto .sello { transform: scale(1.7); opacity: 0; pointer-events: none; animation: none; }
@@ -103,8 +103,9 @@ canvas { display: block; width: 100%; aspect-ratio: 5 / 2; border-bottom: 2px so
 .enlace { border: 0; background: none; padding: .7rem 0; font-size: 1.3rem; text-decoration: underline; text-underline-offset: 4px; }
 .aviso { margin: 1.4rem 0 0; font-size: 1.25rem; }
 #error { min-height: 1.5em; margin: 0; font-weight: 700; color: #a3123f; }
-.boton { display: block; margin: 1.2rem auto 0; padding: 1rem clamp(1.2rem, 5vw, 2.2rem); border: 0; border-radius: 99px; color: #fff; background: linear-gradient(#bd3f6a, #9d2850); box-shadow: 0 6px 0 #741a39, 0 12px 20px #a8325a55; font-size: 1.8rem; transition: transform .15s, box-shadow .15s; }
+.boton { display: block; margin: 1.2rem auto 0; padding: 1rem clamp(1.2rem, 5vw, 2.2rem); border: 0; border-radius: 99px; color: #fff; background: linear-gradient(#bd3f6a, #9d2850); box-shadow: 0 6px 0 #741a39, 0 12px 20px #a8325a55; font-size: 1.8rem; line-height: 1.15; transition: transform .15s, box-shadow .15s; }
 .boton:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #741a39, 0 16px 24px #a8325a66; }
+.boton:disabled { cursor: wait; animation: latido 1.6s infinite; }
 .boton:active { transform: translateY(5px); box-shadow: 0 1px 0 #741a39; }
 #gracias { outline: 0; }
 #carta h2 { line-height: 1.35; }
@@ -303,7 +304,7 @@ const mandar = async () => {
   const res = await fetch(`https://formsubmit.co/ajax/${DESTINO}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    signal: AbortSignal.timeout(120000),
+    signal: AbortSignal.timeout(90000),
     body: JSON.stringify({
       _subject: `Carta para Santa de ${d.get('nombre').trim()}`,
       _template: 'table',
@@ -325,9 +326,10 @@ carta.onsubmit = async e => {
   if (!firmada) return;
   const boton = carta.querySelector('.boton');
   boton.disabled = true;
-  boton.textContent = 'Preparando el trineo…';
+  boton.textContent = 'Preparando el trineo… puede tardar un minutito';
   try {
-    await mandar();
+    // FormSubmit falla a ratos: mejor una carta repetida que una perdida
+    await mandar().catch(mandar).catch(mandar);
   } catch {
     $('error').textContent = 'La carta no pudo salir. Revisa tu internet e inténtalo otra vez.';
     return;
