@@ -297,13 +297,13 @@ carta.querySelector('.boton').onclick = () =>
   textos.forEach(t => t.setCustomValidity(t.value && !t.value.trim() ? 'Escribe algo aquí' : ''));
 
 // Identificador que da FormSubmit al activar el correo; nunca poner aquí el correo, este código es público
-const DESTINO = '';
+const DESTINO = 'f4034675e5fee5611f00a5b5201aae57';
 const mandar = async () => {
   const d = new FormData(carta);
   const res = await fetch(`https://formsubmit.co/ajax/${DESTINO}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(120000),
     body: JSON.stringify({
       _subject: `Carta para Santa de ${d.get('nombre').trim()}`,
       _template: 'table',
