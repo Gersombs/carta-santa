@@ -176,7 +176,7 @@ canvas { display: block; width: 100%; aspect-ratio: 5 / 2; border-bottom: 2px so
         <button type="button" class="enlace" id="borrar">Borrar firma</button>
       </div>
     </div>
-    <p class="aviso">Al enviarla, un ayudante de Santa recibirá tu carta por correo.</p>
+    <p class="aviso">Al enviarla, un ayudante de Santa recibirá y guardará tu carta.</p>
     <p id="error" role="alert"></p>
     <button class="boton">Enviar al Polo Norte</button>
   </form>
@@ -297,26 +297,17 @@ textos.forEach(t => t.oninput = () => t.setCustomValidity(''));
 carta.querySelector('.boton').onclick = () =>
   textos.forEach(t => t.setCustomValidity(t.value && !t.value.trim() ? 'Escribe algo aquí' : ''));
 
-// Identificador que da FormSubmit al activar el correo; nunca poner aquí el correo, este código es público
-const DESTINO = 'f4034675e5fee5611f00a5b5201aae57';
+// Al repetir un envío con el mismo id la carta no se duplica
+let id = crypto.randomUUID();
 const mandar = async () => {
-  const d = new FormData(carta);
-  const res = await fetch(`https://formsubmit.co/ajax/${DESTINO}`, {
+  const d = Object.fromEntries(new FormData(carta));
+  const res = await fetch('https://br-late-glade-boqoy7jj-cartas.compute.c-11.us-east-2.aws.neon.tech/', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    signal: AbortSignal.timeout(90000),
-    body: JSON.stringify({
-      _subject: `Carta para Santa de ${d.get('nombre').trim()}`,
-      _template: 'table',
-      Nombre: d.get('nombre'),
-      Apellidos: d.get('apellidos'),
-      Edad: d.get('edad'),
-      'Se portó': { excelente: 'Excelente', bien: 'Bien', mal: 'Mal', nose: 'No lo sé' }[d.get('conducta')],
-      Deseos: d.get('deseos')
-    })
+    headers: { 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(20000),
+    body: JSON.stringify({ ...d, id, firma: lienzo.toDataURL() })
   });
-  // FormSubmit responde 200 aunque falle; success llega como texto
-  if (!res.ok || String((await res.json()).success) !== 'true') throw new Error('No se entregó');
+  if (!res.ok) throw new Error('No se entregó');
 };
 
 carta.onsubmit = async e => {
@@ -326,10 +317,10 @@ carta.onsubmit = async e => {
   if (!firmada) return;
   const boton = carta.querySelector('.boton');
   boton.disabled = true;
-  boton.textContent = 'Preparando el trineo… puede tardar un minutito';
+  boton.textContent = 'Preparando el trineo…';
   try {
-    // FormSubmit falla a ratos: mejor una carta repetida que una perdida
     await mandar().catch(mandar).catch(mandar);
+    id = crypto.randomUUID();
   } catch {
     $('error').textContent = 'La carta no pudo salir. Revisa tu internet e inténtalo otra vez.';
     return;
