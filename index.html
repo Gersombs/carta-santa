@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi carta para Santa</title>
+<meta name="description" content="Escribe, firma y manda tu carta al Polo Norte.">
+<meta name="theme-color" content="#f3a9bf">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23c2476f' d='M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13z'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root {
+  --tinta: #6d1f3c; --vino: #a8325a; --rosa: #e07a9b; --rubor: #f7c5d3; --papel: #fff8f5;
+  --linea: 2.4rem;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: #f3a9bf; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh; overflow-x: hidden;
+  display: grid; place-items: center; padding: 5rem 1rem 3rem;
+  font: 500 1.6rem/1.5 Caveat, cursive; color: var(--tinta);
+  background: radial-gradient(circle at 50% 20%, #ffe9ee, #f9c6d4 45%, #ee9db6) fixed;
+}
+h1, h2 { font: 400 clamp(2.6rem, 9vw, 4rem)/1.15 "Great Vibes", cursive; margin: 0; color: var(--vino); text-wrap: balance; }
+button { font: 700 1.5rem/1 Caveat, cursive; color: inherit; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--vino); outline-offset: 4px; border-radius: 6px; }
+
+/* Luces */
+.luces { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-around; pointer-events: none; border-top: 3px solid var(--vino); }
+.luces i { width: 14px; height: 22px; margin-top: 4px; border-radius: 40% 40% 50% 50%; background: #fff; box-shadow: 0 -5px 0 -1px var(--vino), 0 4px 16px 3px #fff; animation: brillo 2.4s infinite alternate; }
+.luces i:nth-child(3n+1) { background: #ff6f9c; box-shadow: 0 -5px 0 -1px var(--vino), 0 4px 16px 3px #ff8fb2; animation-delay: -.8s; }
+.luces i:nth-child(3n) { background: #ffd9a8; box-shadow: 0 -5px 0 -1px var(--vino), 0 4px 16px 3px #ffdcae; animation-delay: -1.6s; }
+.luces i:nth-child(even) { margin-top: 12px; }
+@keyframes brillo { from { opacity: .45; } }
+
+/* Nieve y destellos */
+.nieve, .chispa { position: fixed; pointer-events: none; color: #fff; line-height: 1; }
+.nieve { top: -2rem; z-index: 5; animation: caer linear infinite; }
+@keyframes caer { to { transform: translate(var(--dx), 108vh) rotate(360deg); } }
+.chispa { z-index: 20; }
+
+main { width: 100%; }
+/* Sobre */
+#inicio { text-align: center; }
+#inicio p { margin: .4rem 0 0; }
+.sobre { position: relative; width: min(84vw, 400px); aspect-ratio: 3 / 2; margin: 7rem auto 0; perspective: 900px; filter: drop-shadow(0 18px 22px #a8325a55); }
+.sobre > * { position: absolute; inset: 0; }
+.fondo { background: #d9688c; border-radius: 10px; }
+.hoja { inset: 6% 6% 8%; z-index: 1; border-radius: 4px; background: repeating-linear-gradient(var(--papel) 0 20px, var(--rubor) 20px 21px); transition: transform .8s cubic-bezier(.3, 1.2, .5, 1); }
+.bolsa { z-index: 2; border-radius: 10px; background: linear-gradient(#f4a9bf, #ee94af); clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%); }
+.solapa { z-index: 3; background: linear-gradient(#fac3d2, #f2a0b8); clip-path: polygon(0 0, 100% 0, 50% 64%); border-radius: 10px; transform-origin: top; transition: transform .6s, z-index 0s .3s; }
+.sello { inset: auto; left: 50%; top: 62%; z-index: 4; width: 84px; height: 84px; margin: -42px; border: 0; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; background: radial-gradient(circle at 35% 30%, #d9577f, #9d2850); box-shadow: inset 0 0 0 9px #b63a64, 0 4px 9px #6d1f3c77; color: #ffe3ea; font-size: 2.4rem; transition: transform .35s, opacity .35s; animation: latido 1.6s infinite; }
+@keyframes latido { 50% { scale: 1.09; } }
+.abierto .solapa { transform: rotateX(180deg); z-index: 0; }
+.abierto .hoja { transform: translateY(-46%); transition-delay: .45s; }
+.abierto .sello { transform: scale(1.7); opacity: 0; pointer-events: none; animation: none; }
+.volando { animation: volar 1.9s cubic-bezier(.5, -.3, .8, .6) forwards; }
+@keyframes volar {
+  40% { transform: translate(-12vw, 6vh) rotate(-10deg) scale(.8); }
+  100% { transform: translate(70vw, -110vh) rotate(24deg) scale(.15); }
+}
+
+/* Carta */
+#carta {
+  position: relative; width: min(100%, 720px); margin: auto; border-radius: 6px;
+  padding: clamp(2.2rem, 7vw, 4.2rem) clamp(1.7rem, 7vw, 4.2rem);
+  background: linear-gradient(var(--papel), #fff0f1) padding-box,
+    repeating-linear-gradient(-45deg, #fff 0 14px, var(--rosa) 14px 28px, #fff 28px 42px, #f7b6c8 42px 56px) border-box;
+  border: 12px solid transparent; box-shadow: 0 24px 55px #a8325a55;
+  animation: aparecer .8s cubic-bezier(.2, 1.1, .4, 1); transition: transform .6s, opacity .6s;
+}
+@keyframes aparecer { from { transform: translateY(60px) scale(.55); opacity: 0; } }
+#carta.guardando { transform: scale(.35); opacity: 0; }
+.timbre { float: right; width: clamp(76px, 20vw, 112px); margin: -.6rem -.6rem .6rem 1rem; rotate: 5deg; filter: drop-shadow(0 2px 3px #a8325a55); }
+#fecha { margin: 0 0 .8rem; font-size: 1.35rem; }
+.renglon { clear: both; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .7rem; margin: 1.2rem 0; }
+label.campo { display: flex; align-items: baseline; gap: .6rem; flex: 1 1 15rem; min-width: 0; white-space: nowrap; }
+label.edad { flex: 0 1 auto; }
+input:not([type=radio]), textarea { font: 700 1.7rem/var(--linea) Caveat, cursive; color: var(--vino); background: none; border: 0; border-radius: 0; padding: 0 .3rem; width: 100%; min-width: 0; }
+input:not([type=radio]) { border-bottom: 2px dotted var(--rosa); }
+.edad input { width: 4.2rem; text-align: center; }
+input:not([type=radio]):focus, textarea:focus { outline: 0; background-color: #fbdbe499; }
+input:not([type=radio]):focus { border-bottom: 2px solid var(--vino); }
+fieldset { border: 0; padding: 0; margin: 1.8rem 0; }
+legend, .titulo { padding: 0; font-size: 1.7rem; }
+.opciones { display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; }
+.opciones label { display: flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; }
+.opciones input { appearance: none; width: 30px; height: 30px; margin: 0; display: grid; place-items: center; cursor: pointer; }
+.opciones input::before { content: "♡\FE0E"; font: 30px/1 Arial, sans-serif; color: var(--vino); transition: transform .25s; }
+.opciones input:checked::before { content: "♥\FE0E"; transform: scale(1.35) rotate(-8deg); }
+.opciones label:has(:checked) { font-weight: 700; color: var(--vino); }
+#respuesta { min-height: 1.5em; margin: .2rem 0 0; color: var(--vino); }
+textarea {
+  display: block; min-height: calc(var(--linea) * 6); resize: vertical; field-sizing: content; margin-top: .3rem;
+  background-image: repeating-linear-gradient(transparent 0 calc(var(--linea) - 2px), #f2b3c5 calc(var(--linea) - 2px) var(--linea)); background-attachment: local;
+}
+.firma { margin: 2.2rem 0 0 auto; width: min(100%, 380px); }
+canvas { display: block; width: 100%; aspect-ratio: 5 / 2; border-bottom: 2px solid var(--vino); background: #fbdbe455; border-radius: 6px 6px 0 0; touch-action: none; cursor: crosshair; }
+.firma div { display: flex; justify-content: space-between; flex-wrap: wrap; }
+.enlace { border: 0; background: none; padding: .7rem 0; font-size: 1.3rem; text-decoration: underline; text-underline-offset: 4px; }
+.aviso { margin: 1.4rem 0 0; font-size: 1.25rem; }
+#error { min-height: 1.5em; margin: 0; font-weight: 700; color: #a3123f; }
+.boton { display: block; margin: 1.2rem auto 0; padding: 1rem clamp(1.2rem, 5vw, 2.2rem); border: 0; border-radius: 99px; color: #fff; background: linear-gradient(#bd3f6a, #9d2850); box-shadow: 0 6px 0 #741a39, 0 12px 20px #a8325a55; font-size: 1.8rem; transition: transform .15s, box-shadow .15s; }
+.boton:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #741a39, 0 16px 24px #a8325a66; }
+.boton:active { transform: translateY(5px); box-shadow: 0 1px 0 #741a39; }
+#gracias { outline: 0; }
+#carta h2 { line-height: 1.35; }
+#final { text-align: center; max-width: 34rem; margin: auto; animation: aparecer .8s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition: none !important; }
+  .nieve { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="luces" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<main>
+  <section id="inicio">
+    <div id="saludo">
+      <h1>Una carta para Santa</h1>
+      <p>Toca el sello para abrirla</p>
+    </div>
+    <div class="sobre" id="sobre">
+      <div class="fondo"></div><div class="hoja"></div><div class="bolsa"></div><div class="solapa"></div>
+      <button class="sello" id="sello" aria-label="Abrir la carta">♥&#xFE0E;</button>
+    </div>
+  </section>
+
+  <form id="carta" hidden>
+    <svg class="timbre" viewBox="0 0 100 120" aria-hidden="true">
+      <rect x="3" y="3" width="94" height="114" fill="#e07a9b" stroke="#fff" stroke-width="6" stroke-dasharray="7 4"/>
+      <rect x="10" y="10" width="80" height="100" fill="#fbdbe4"/>
+      <path d="M24 60c0 30 10 42 26 42s26-12 26-42z" fill="#fff"/>
+      <circle cx="50" cy="58" r="20" fill="#ffd9cf"/>
+      <path d="M28 48C30 24 50 14 70 24c10 5 12 14 12 24-5-7-8-9-12-9l2 9z" fill="#c2476f"/>
+      <rect x="25" y="43" width="50" height="10" rx="5" fill="#fff"/><circle cx="82" cy="50" r="6" fill="#fff"/>
+      <circle cx="43" cy="60" r="2.4" fill="#6d1f3c"/><circle cx="57" cy="60" r="2.4" fill="#6d1f3c"/>
+      <circle cx="37" cy="67" r="4" fill="#f7a9b9"/><circle cx="63" cy="67" r="4" fill="#f7a9b9"/>
+      <path d="M50 71c-5-5-15-3-18 3 7 4 14 3 18-1 4 4 11 5 18 1-3-6-13-8-18-3z" fill="#fff" stroke="#f3c6d2"/>
+      <circle cx="50" cy="67" r="3.6" fill="#e07a9b"/><path d="M45 79q5 5 10 0" fill="none" stroke="#a8325a" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <p id="fecha"></p>
+    <h2>Querido Santa:</h2>
+
+    <div class="renglon">
+      <label class="campo">Me llamo <input name="nombre" autocomplete="given-name" placeholder="nombre" maxlength="40" required></label>
+      <label class="campo"><span>Apellidos</span> <input name="apellidos" autocomplete="family-name" maxlength="60" required></label>
+      <label class="campo edad">y tengo <input name="edad" type="number" inputmode="numeric" min="1" max="120" aria-label="Edad en años" required> años.</label>
+    </div>
+
+    <fieldset>
+      <legend>Este año me porté…</legend>
+      <div class="opciones">
+        <label><input type="radio" name="conducta" value="excelente" required> Excelente</label>
+        <label><input type="radio" name="conducta" value="bien"> Bien</label>
+        <label><input type="radio" name="conducta" value="mal"> Mal</label>
+        <label><input type="radio" name="conducta" value="nose"> No lo sé</label>
+      </div>
+      <p id="respuesta" aria-live="polite"></p>
+    </fieldset>
+
+    <label class="titulo" for="deseos">Lo que más quiero esta Navidad es:</label>
+    <textarea id="deseos" name="deseos" maxlength="3000" required></textarea>
+
+    <div class="firma">
+      <span class="titulo">Con cariño,</span>
+      <canvas id="firma" width="1000" height="400" role="img" aria-label="Espacio para firmar con el dedo o el mouse"></canvas>
+      <div>
+        <button type="button" class="enlace" id="firmar">Firmar con mi nombre</button>
+        <button type="button" class="enlace" id="borrar">Borrar firma</button>
+      </div>
+    </div>
+    <p class="aviso">Al enviarla, un ayudante de Santa recibirá tu carta por correo.</p>
+    <p id="error" role="alert"></p>
+    <button class="boton">Enviar al Polo Norte</button>
+  </form>
+
+  <section id="final" hidden>
+    <h2 id="gracias" tabindex="-1"></h2>
+    <p>Los duendes ya la están esperando. Deja galletas y duérmete temprano.</p>
+    <button class="boton" id="releer">Volver a ver mi carta</button>
+    <button class="enlace" id="otra">Escribir otra carta</button>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const carta = $('carta'), sobre = $('sobre'), inicio = $('inicio'), final = $('final');
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const espera = ms => new Promise(r => setTimeout(r, quieto ? 0 : ms));
+const azar = (a, b) => a + Math.random() * (b - a);
+
+$('fecha').textContent = new Date().toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
+
+for (let i = 0; i < 36; i++) {
+  const copo = document.createElement('span');
+  copo.className = 'nieve';
+  copo.ariaHidden = 'true';
+  copo.textContent = '❄\uFE0E';
+  copo.style.cssText = `left:${azar(0, 100)}vw;font-size:${azar(8, 22)}px;opacity:${azar(.4, .9)};--dx:${azar(-80, 80)}px;animation-duration:${azar(8, 18)}s;animation-delay:${azar(-18, 0)}s`;
+  document.body.append(copo);
+}
+
+function destellos(x, y, n = 24, radio = 170) {
+  if (quieto) return;
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('span'), a = azar(0, Math.PI * 2), r = azar(radio * .3, radio);
+    c.className = 'chispa';
+    c.ariaHidden = 'true';
+    c.textContent = ['♥\uFE0E', '✦', '★\uFE0E'][i % 3];
+    c.style.cssText = `left:${x}px;top:${y}px;font-size:${azar(10, 26)}px;color:${['#c2476f', '#ff8fb2', '#fff', '#ffcf94'][i % 4]}`;
+    document.body.append(c);
+    c.animate([
+      { transform: 'translate(-50%,-50%) scale(0)', opacity: 1 },
+      { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(1) rotate(${azar(-180, 180)}deg)`, opacity: 1, offset: .6 },
+      { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r + 60}px) scale(.3)`, opacity: 0 }
+    ], { duration: azar(700, 1400), easing: 'ease-out' }).onfinish = () => c.remove();
+  }
+}
+const destellosEn = (el, ...resto) => {
+  const r = el.getBoundingClientRect();
+  destellos(r.left + r.width / 2, r.top + r.height / 2, ...resto);
+};
+
+$('sello').onclick = async () => {
+  if (sobre.classList.contains('abierto')) return;
+  destellosEn($('sello'));
+  sobre.classList.add('abierto');
+  await espera(1350);
+  inicio.hidden = true;
+  carta.hidden = false;
+  carta.nombre.focus({ preventScroll: true });
+};
+
+const respuestas = {
+  excelente: '¡Los duendes ya me lo habían contado!',
+  bien: '¡Qué bonito! Eso me hace muy feliz.',
+  mal: 'Gracias por decir la verdad. Eso también cuenta.',
+  nose: 'Mmm… voy a revisar mi lista dos veces.'
+};
+carta.querySelectorAll('[name=conducta]').forEach(o => o.onchange = () => {
+  $('respuesta').textContent = `Santa dice: ${respuestas[o.value]}`;
+  destellosEn(o, 10, 70);
+});
+
+// Firma
+const lienzo = $('firma'), ctx = lienzo.getContext('2d');
+let firmada = false, previo = null;
+const marcarFirma = () => { firmada = true; $('error').textContent = ''; };
+const punto = e => {
+  const r = lienzo.getBoundingClientRect();
+  return [(e.clientX - r.left) * lienzo.width / r.width, (e.clientY - r.top) * lienzo.height / r.height];
+};
+const trazo = e => {
+  const p = punto(e);
+  ctx.strokeStyle = '#a8325a';
+  ctx.lineWidth = 9;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(...previo);
+  ctx.lineTo(...p);
+  ctx.stroke();
+  previo = p;
+  marcarFirma();
+};
+const limpiar = () => { ctx.clearRect(0, 0, lienzo.width, lienzo.height); firmada = false; };
+lienzo.onpointerdown = e => { if (!e.isPrimary) return; lienzo.setPointerCapture(e.pointerId); previo = punto(e); trazo(e); };
+lienzo.onpointermove = e => {
+  if (!previo || !e.isPrimary) return;
+  trazo(e);
+  if (Math.random() < .25) destellos(e.clientX, e.clientY, 1, 35);
+};
+lienzo.onpointerup = lienzo.onpointercancel = () => previo = null;
+$('borrar').onclick = limpiar;
+$('firmar').onclick = async () => {
+  const nombre = carta.nombre.value.trim();
+  if (!nombre) return carta.nombre.focus();
+  await document.fonts.load('190px "Great Vibes"').catch(() => {});
+  limpiar();
+  ctx.font = '190px "Great Vibes", cursive';
+  ctx.fillStyle = '#a8325a';
+  ctx.textAlign = 'center';
+  ctx.fillText(nombre, 500, 260, 900);
+  marcarFirma();
+  destellosEn(lienzo, 14, 120);
+};
+
+// Los espacios en blanco no cuentan como respuesta
+const textos = [carta.nombre, carta.apellidos, carta.deseos];
+textos.forEach(t => t.oninput = () => t.setCustomValidity(''));
+carta.querySelector('.boton').onclick = () =>
+  textos.forEach(t => t.setCustomValidity(t.value && !t.value.trim() ? 'Escribe algo aquí' : ''));
+
+// Identificador que da FormSubmit al activar el correo; nunca poner aquí el correo, este código es público
+const DESTINO = '';
+const mandar = async () => {
+  const d = new FormData(carta);
+  const res = await fetch(`https://formsubmit.co/ajax/${DESTINO}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    signal: AbortSignal.timeout(20000),
+    body: JSON.stringify({
+      _subject: `Carta para Santa de ${d.get('nombre').trim()}`,
+      _template: 'table',
+      Nombre: d.get('nombre'),
+      Apellidos: d.get('apellidos'),
+      Edad: d.get('edad'),
+      'Se portó': { excelente: 'Excelente', bien: 'Bien', mal: 'Mal', nose: 'No lo sé' }[d.get('conducta')],
+      Deseos: d.get('deseos')
+    })
+  });
+  // FormSubmit responde 200 aunque falle; success llega como texto
+  if (!res.ok || String((await res.json()).success) !== 'true') throw new Error('No se entregó');
+};
+
+carta.onsubmit = async e => {
+  e.preventDefault();
+  if (carta.classList.contains('guardando')) return;
+  $('error').textContent = firmada ? '' : 'Falta tu firma para que Santa sepa que eres tú.';
+  if (!firmada) return;
+  const boton = carta.querySelector('.boton');
+  boton.disabled = true;
+  boton.textContent = 'Preparando el trineo…';
+  try {
+    await mandar();
+  } catch {
+    $('error').textContent = 'La carta no pudo salir. Revisa tu internet e inténtalo otra vez.';
+    return;
+  } finally {
+    boton.disabled = false;
+    boton.textContent = 'Enviar al Polo Norte';
+  }
+  carta.classList.add('guardando');
+  await espera(550);
+  carta.hidden = true;
+  $('saludo').hidden = true;
+  inicio.hidden = false;
+  scrollTo(0, 0);
+  await espera(300);
+  sobre.classList.remove('abierto');
+  await espera(1300);
+  destellosEn(sobre, 40, 260);
+  sobre.classList.add('volando');
+  await espera(1800);
+  inicio.hidden = true;
+  sobre.classList.remove('volando');
+  $('gracias').textContent = `¡Tu carta va volando al Polo Norte, ${carta.nombre.value.trim()}!`;
+  final.hidden = false;
+  $('gracias').focus();
+  destellos(innerWidth / 2, innerHeight / 2, 60, 380);
+};
+
+$('releer').onclick = () => {
+  final.hidden = true;
+  carta.classList.remove('guardando');
+  carta.hidden = false;
+  scrollTo(0, 0);
+};
+$('otra').onclick = () => {
+  carta.reset();
+  limpiar();
+  $('respuesta').textContent = '';
+  carta.classList.remove('guardando');
+  final.hidden = true;
+  $('saludo').hidden = inicio.hidden = false;
+  $('sello').focus();
+};
+</script>
+</body>
+</html>
